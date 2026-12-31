@@ -1,0 +1,500 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartFrame Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body class="studio-body">
+
+
+<!-- STUDIO NAVIGATION -->
+
+<nav class="studio-navbar">
+
+    <a href="/" class="brand">
+
+        <span class="brand-icon">S</span>
+
+        SmartFrame<span class="brand-ai"> AI</span>
+
+    </a>
+
+
+    <div class="studio-breadcrumb">
+
+        <span>Workspace</span>
+
+        <span>/</span>
+
+        <strong>Video Studio</strong>
+
+    </div>
+
+
+    <a href="/" class="back-home">
+
+        ← Back to Home
+
+    </a>
+
+</nav>
+
+
+
+<!-- MAIN STUDIO -->
+
+<main class="studio-layout">
+
+
+    <!-- SIDEBAR -->
+
+    <aside class="studio-sidebar">
+
+        <div class="sidebar-heading">
+
+            WORKSPACE
+
+        </div>
+
+
+        <a href="/studio" class="sidebar-link active">
+
+            <span>▣</span> Video Studio
+
+        </a>
+
+
+        <a href="#upload-section" class="sidebar-link">
+
+            <span>↑</span> Upload Video
+
+        </a>
+
+
+        <a href="#settings-section" class="sidebar-link">
+
+            <span>⚙</span> Settings
+
+        </a>
+
+
+        <div class="sidebar-divider"></div>
+
+
+        <div class="sidebar-heading">
+
+            PROJECT STATUS
+
+        </div>
+
+
+        <div class="project-status">
+
+            <span class="status-indicator"></span>
+
+            <div>
+
+                <strong>Ready to begin</strong>
+
+                <p>Waiting for video</p>
+
+            </div>
+
+        </div>
+
+
+        <div class="sidebar-bottom">
+
+            <div class="mini-brand-icon">S</div>
+
+            <div>
+
+                <strong>SmartFrame AI</strong>
+
+                <p>Intelligent reframing</p>
+
+            </div>
+
+        </div>
+
+    </aside>
+
+
+
+    <!-- MAIN CONTENT -->
+
+    <section class="studio-main">
+
+
+        <div class="studio-title">
+
+            <div>
+
+                <span class="eyebrow">VIDEO WORKSPACE</span>
+
+                <h1>Video Studio</h1>
+
+                <p>
+                    Upload your video and prepare it for
+                    intelligent AI-powered reframing.
+                </p>
+
+            </div>
+
+
+            <div class="studio-badge">
+
+                <span class="live-dot"></span>
+
+                ENGINE READY
+
+            </div>
+
+        </div>
+
+
+
+        <!-- UPLOAD SECTION -->
+
+        <section class="studio-panel" id="upload-section">
+
+
+            <div class="panel-heading">
+
+                <div>
+
+                    <h2>Import your video</h2>
+
+                    <p>Upload a landscape video to get started.</p>
+
+                </div>
+
+
+                <span class="step-label">STEP 01</span>
+
+            </div>
+
+
+
+            <div class="upload-zone" id="uploadZone">
+
+                <input
+                    type="file"
+                    id="videoInput"
+                    accept="video/mp4,video/quicktime,video/x-msvideo,video/x-matroska,video/webm,.mp4,.mov,.avi,.mkv,.webm"
+                    hidden
+                >
+
+
+                <div class="upload-icon">
+
+                    ↑
+
+                </div>
+
+
+                <h3>Drop your video here</h3>
+
+
+                <p>or browse files from your computer</p>
+
+
+                <button class="browse-button" id="browseButton">
+
+                    Browse Videos
+
+                </button>
+
+
+                <div class="upload-requirements">
+
+                    MP4, MOV, AVI, MKV, WEBM · Maximum 200 MB
+
+                </div>
+
+            </div>
+
+
+
+            <!-- UPLOAD PROGRESS -->
+
+            <div class="upload-progress-container" id="progressContainer">
+
+                <div class="progress-info">
+
+                    <span id="progressFilename">Uploading video...</span>
+
+                    <span id="progressPercentage">0%</span>
+
+                </div>
+
+
+                <div class="progress-track">
+
+                    <div class="progress-fill" id="progressFill"></div>
+
+                </div>
+
+            </div>
+
+
+
+            <div class="upload-message" id="uploadMessage"></div>
+
+
+        </section>
+
+
+
+        <!-- VIDEO PREVIEW -->
+
+        <section class="studio-panel preview-panel" id="previewSection">
+
+            <div class="panel-heading">
+
+                <div>
+
+                    <h2>Video Preview</h2>
+
+                    <p>Review your uploaded video before processing.</p>
+
+                </div>
+
+
+                <span class="step-label">STEP 02</span>
+
+            </div>
+
+
+
+            <div class="empty-preview" id="emptyPreview">
+
+                <div class="empty-preview-icon">▷</div>
+
+                <h3>No video selected</h3>
+
+                <p>Your uploaded video will appear here.</p>
+
+            </div>
+
+
+
+            <div class="video-preview-container" id="videoContainer">
+
+                <video
+                    id="videoPreview"
+                    controls
+                    playsinline
+                    preload="metadata"
+                ></video>
+
+            </div>
+
+
+
+            <div class="video-details" id="videoDetails">
+
+                <div class="detail-item">
+
+                    <span>FILE NAME</span>
+
+                    <strong id="fileName">-</strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span>DURATION</span>
+
+                    <strong id="duration">-</strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span>RESOLUTION</span>
+
+                    <strong id="resolution">-</strong>
+
+                </div>
+
+
+                <div class="detail-item">
+
+                    <span>FILE SIZE</span>
+
+                    <strong id="fileSize">-</strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- SETTINGS -->
+
+        <section class="studio-panel" id="settings-section">
+
+
+            <div class="panel-heading">
+
+                <div>
+
+                    <h2>Reframing Configuration</h2>
+
+                    <p>Choose your desired output settings.</p>
+
+                </div>
+
+
+                <span class="step-label">STEP 03</span>
+
+            </div>
+
+
+
+            <div class="settings-grid">
+
+
+                <div class="setting-card">
+
+                    <label>OUTPUT ASPECT RATIO</label>
+
+                    <div class="aspect-options">
+
+                        <div class="aspect-option selected">
+
+                            <div class="aspect-shape portrait-shape"></div>
+
+                            <span>9:16 Portrait</span>
+
+                        </div>
+
+
+                        <div class="aspect-option disabled-option">
+
+                            <div class="aspect-shape landscape-shape"></div>
+
+                            <span>16:9 Landscape</span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <div class="setting-card">
+
+                    <label>FRAMING MODE</label>
+
+                    <select id="framingMode">
+
+                        <option value="smart">
+                            Smart Subject Tracking
+                        </option>
+
+                        <option value="center">
+                            Centre Crop
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="setting-card">
+
+                    <label>PROCESSING PROFILE</label>
+
+                    <select id="processingProfile">
+
+                        <option value="balanced">
+                            Balanced
+                        </option>
+
+                        <option value="quality">
+                            Quality Priority
+                        </option>
+
+                        <option value="speed">
+                            Speed Priority
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="settings-note">
+
+                <span>✦</span>
+
+                Smart subject tracking will use the AI analysis
+                pipeline once processing is enabled.
+
+            </div>
+
+
+            <button
+                class="process-button"
+                id="processButton"
+                disabled
+            >
+
+                <span>✦</span>
+
+                Continue to AI Analysis
+
+                <span>→</span>
+
+            </button>
+
+
+            <p class="process-note" id="processNote">
+
+                Upload a video to enable the next step.
+
+            </p>
+
+
+        </section>
+
+
+    </section>
+
+
+</main>
+
+
+<script src="{{ url_for('static', filename='js/studio.js') }}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,448 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SmartFrame AI | Intelligent Video Reframing</title>
+
+    <meta name="description"
+          content="SmartFrame AI transforms landscape videos into stable, subject-centred portrait videos using shot-aware video saliency.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- NAVIGATION -->
+
+    <nav class="navbar">
+        <a href="/" class="brand">
+            <span class="brand-icon">S</span>
+            <span>SmartFrame<span class="brand-ai"> AI</span></span>
+        </a>
+
+        <div class="nav-links" id="navLinks">
+            <a href="#features">Features</a>
+            <a href="#technology">Technology</a>
+            <a href="#workflow">How it works</a>
+        </div>
+
+        <a href="/studio" class="nav-button">
+            Launch Studio <span>↗</span>
+        </a>
+
+        <button class="menu-toggle" id="menuToggle"
+                aria-label="Toggle navigation">☰</button>
+    </nav>
+
+
+    <!-- HERO SECTION -->
+
+    <main>
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <div class="announcement">
+                <span class="live-dot"></span>
+                INTELLIGENT VIDEO REFRAMING
+            </div>
+
+            <h1>
+                Every frame.<br>
+                <span class="gradient-text">Perfectly focused.</span>
+            </h1>
+
+            <p class="hero-description">
+                Transform landscape videos into stunning portrait
+                experiences with intelligent, shot-aware AI.
+                No shaky crops. No missed moments. Just seamless framing.
+            </p>
+
+            <div class="hero-actions">
+                <a href="/studio" class="primary-button">
+                    Try SmartFrame <span>→</span>
+                </a>
+
+                <a href="#technology" class="secondary-button">
+                    Explore the technology
+                </a>
+            </div>
+
+            <div class="hero-stats">
+
+                <div>
+                    <h3>9:16</h3>
+                    <p>Portrait output</p>
+                </div>
+
+                <div>
+                    <h3>30 FPS</h3>
+                    <p>Target processing</p>
+                </div>
+
+                <div>
+                    <h3>On-device</h3>
+                    <p>Deployment goal</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- HERO VISUAL -->
+
+        <div class="hero-visual">
+
+            <div class="visual-glow"></div>
+
+            <div class="visual-card">
+
+                <div class="visual-header">
+                    <span class="visual-label">
+                        SMARTFRAME ENGINE
+                    </span>
+                    <span class="status">
+                        <span class="live-dot"></span>
+                        CONCEPT PREVIEW
+                    </span>
+                </div>
+
+                <div class="video-comparison">
+
+                    <div class="landscape-frame">
+                        <div class="scene-sun"></div>
+                        <div class="scene-person">
+                            <div class="person-head"></div>
+                            <div class="person-body"></div>
+                        </div>
+
+                        <div class="tracking-box"></div>
+
+                        <span class="frame-label">ORIGINAL 16:9</span>
+                    </div>
+
+                    <div class="conversion-arrow">→</div>
+
+                    <div class="portrait-frame">
+                        <div class="scene-sun"></div>
+                        <div class="scene-person">
+                            <div class="person-head"></div>
+                            <div class="person-body"></div>
+                        </div>
+
+                        <div class="portrait-tracking"></div>
+
+                        <span class="portrait-label">9:16</span>
+                    </div>
+
+                </div>
+
+                <div class="visual-footer">
+                    <div>
+                        <span class="footer-dot"></span>
+                        SUBJECT TRACKING
+                    </div>
+
+                    <div>
+                        <span class="footer-dot purple"></span>
+                        SHOT AWARENESS
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="floating-tag tag-top">
+                <span>✦</span> Object-centred AI
+            </div>
+
+            <div class="floating-tag tag-bottom">
+                <span>◈</span> Temporal consistency
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- TRUST / INTRO STRIP -->
+
+    <section class="intro-strip">
+        <p>
+            BUILT AROUND THREE CORE INNOVATIONS
+        </p>
+
+        <div class="innovation-list">
+            <span>◈ Boundary Awareness</span>
+            <span>◉ Temporal Consistency</span>
+            <span>⌁ Cut-sensitive Intelligence</span>
+        </div>
+    </section>
+
+
+    <!-- PROBLEM SECTION -->
+
+    <section class="section" id="features">
+
+        <div class="section-heading">
+
+            <span class="eyebrow">THE PROBLEM WE SOLVE</span>
+
+            <h2>
+                Traditional cropping misses<br>
+                <span class="gradient-text">what really matters.</span>
+            </h2>
+
+            <p>
+                Frame-by-frame video analysis can create unstable
+                crops, inconsistent boundaries and delayed reactions
+                when scenes change.
+            </p>
+
+        </div>
+
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+                <div class="feature-icon">◈</div>
+
+                <span class="feature-number">01</span>
+
+                <h3>Boundary Awareness</h3>
+
+                <p>
+                    Maintain accurate subject boundaries even when
+                    objects move, change shape or become partially
+                    hidden.
+                </p>
+
+                <div class="feature-tag">EDGE-ENHANCED SALIENCY</div>
+            </article>
+
+
+            <article class="feature-card featured-card">
+                <div class="feature-icon">⌁</div>
+
+                <span class="feature-number">02</span>
+
+                <h3>Temporal Consistency</h3>
+
+                <p>
+                    Maintain smooth and stable attention across
+                    consecutive frames to eliminate distracting
+                    crop movements.
+                </p>
+
+                <div class="feature-tag">TEMPORAL MEMORY</div>
+            </article>
+
+
+            <article class="feature-card">
+                <div class="feature-icon">◉</div>
+
+                <span class="feature-number">03</span>
+
+                <h3>Shot-cut Intelligence</h3>
+
+                <p>
+                    Detect scene transitions and reset temporal
+                    attention to immediately focus on the new
+                    scene's subject.
+                </p>
+
+                <div class="feature-tag">CUT-SENSITIVE GATING</div>
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- TECHNOLOGY SECTION -->
+
+    <section class="section technology-section" id="technology">
+
+        <div class="section-heading">
+
+            <span class="eyebrow">UNDER THE HOOD</span>
+
+            <h2>
+                Intelligence behind<br>
+                <span class="gradient-text">every frame.</span>
+            </h2>
+
+            <p>
+                A lightweight architecture designed to understand
+                visual attention, preserve temporal stability
+                and respond intelligently to scene transitions.
+            </p>
+
+        </div>
+
+
+        <div class="architecture">
+
+            <div class="architecture-node">
+                <span>01</span>
+                <div class="node-icon">▣</div>
+                <h4>Video Frames</h4>
+                <p>Input sequence</p>
+            </div>
+
+            <div class="architecture-arrow">→</div>
+
+            <div class="architecture-node">
+                <span>02</span>
+                <div class="node-icon">◈</div>
+                <h4>Mobile Encoder</h4>
+                <p>Feature extraction</p>
+            </div>
+
+            <div class="architecture-arrow">→</div>
+
+            <div class="architecture-node highlighted-node">
+                <span>03</span>
+                <div class="node-icon">⌁</div>
+                <h4>Temporal Memory</h4>
+                <p>State management</p>
+            </div>
+
+            <div class="architecture-arrow">→</div>
+
+            <div class="architecture-node">
+                <span>04</span>
+                <div class="node-icon">◎</div>
+                <h4>Edge Decoder</h4>
+                <p>Boundary awareness</p>
+            </div>
+
+            <div class="architecture-arrow">→</div>
+
+            <div class="architecture-node output-node">
+                <span>05</span>
+                <div class="node-icon">▯</div>
+                <h4>9:16 Output</h4>
+                <p>Smart reframing</p>
+            </div>
+
+            <div class="cut-detector">
+                <span class="cut-line"></span>
+                <div>
+                    <strong>SHOT-CUT DETECTOR</strong>
+                    <p>Resets or gates temporal state at scene transitions</p>
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- WORKFLOW SECTION -->
+
+    <section class="section workflow-section" id="workflow">
+
+        <div class="section-heading">
+
+            <span class="eyebrow">SIMPLE. SMART. SEAMLESS.</span>
+
+            <h2>
+                From landscape to<br>
+                <span class="gradient-text">perfect portrait.</span>
+            </h2>
+
+        </div>
+
+
+        <div class="workflow-grid">
+
+            <div class="workflow-step">
+                <span class="step-number">01</span>
+                <h3>Upload</h3>
+                <p>Choose a landscape video for intelligent analysis.</p>
+            </div>
+
+            <div class="workflow-step">
+                <span class="step-number">02</span>
+                <h3>Understand</h3>
+                <p>Analyse subjects, boundaries and scene transitions.</p>
+            </div>
+
+            <div class="workflow-step">
+                <span class="step-number">03</span>
+                <h3>Reframe</h3>
+                <p>Generate stable, subject-centred portrait framing.</p>
+            </div>
+
+            <div class="workflow-step">
+                <span class="step-number">04</span>
+                <h3>Export</h3>
+                <p>Preview and export the reframed video.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FINAL CTA -->
+
+    <section class="final-cta">
+
+        <div class="cta-glow"></div>
+
+        <span class="eyebrow">YOUR VIDEO. A BETTER PERSPECTIVE.</span>
+
+        <h2>
+            Let every frame<br>
+            <span class="gradient-text">find its focus.</span>
+        </h2>
+
+        <p>
+            Experience intelligent, shot-aware video reframing
+            with SmartFrame AI.
+        </p>
+
+        <a href="/studio" class="primary-button">
+            Launch SmartFrame Studio →
+        </a>
+
+    </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="footer">
+
+        <a href="/" class="brand">
+            <span class="brand-icon">S</span>
+            SmartFrame<span class="brand-ai"> AI</span>
+        </a>
+
+        <p>
+            Intelligent video reframing. Designed for every frame.
+        </p>
+
+        <span>© 2026 SmartFrame AI</span>
+
+    </footer>
+
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+</body>
+</html>
