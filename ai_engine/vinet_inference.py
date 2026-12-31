@@ -1,4 +1,3 @@
-
 import os
 import sys
 from collections import deque
@@ -6,15 +5,19 @@ from collections import deque
 import cv2
 import numpy as np
 import torch
-import torch.nn.functional as F
 from PIL import Image
 from torchvision import transforms
+
 from ai_engine.temporal_gate import TemporalGate
 from ai_engine.cut_detector import detect_cuts
+from ai_engine.object_tracker import ObjectTracker
+from ai_engine.dynamic_priority import DynamicPriority
 
 
 # Project paths
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(
+    os.path.dirname(os.path.abspath(__file__))
+)
 
 VINET_DIR = os.path.join(
     BASE_DIR, "pretrained_vinet", "ViNet_S"
@@ -44,6 +47,9 @@ class ViNetInference:
         self.device = torch.device(
             "cuda" if torch.cuda.is_available() else "cpu"
         )
+
+        # Run full AI inference every 15 frames
+        self.inference_stride = 15
 
         self.transform = transforms.Compose([
             transforms.Resize((224, 384)),
@@ -85,22 +91,51 @@ class ViNetInference:
             raise ValueError("Could not open video.")
 
         fps = cap.get(cv2.CAP_PROP_FPS)
-        width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-        height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+        if fps <= 0:
+            fps = 30.0
+
+        width = int(
+            cap.get(cv2.CAP_PROP_FRAME_WIDTH)
+        )
+
+        height = int(
+            cap.get(cv2.CAP_PROP_FRAME_HEIGHT)
+        )
+
+        total_frames = int(
+            cap.get(cv2.CAP_PROP_FRAME_COUNT)
+        )
 
         frames = deque(maxlen=32)
+
         # Initialize temporal attention gate
         temporal_gate = TemporalGate(alpha=0.65)
 
-        # Detect shot boundaries before inference
+        # Initialize cross-frame object tracker
+        object_tracker = ObjectTracker(
+            max_distance=80,
+            max_missing=5
+        )
+
+        # Initialize dynamic priority engine
+        priority_engine = DynamicPriority(
+            switch_margin=0.10,
+            switch_frames=5
+        )
+
+        # Detect shot boundaries
         cuts = detect_cuts(video_path)
 
-        # Convert zero-based cut frame numbers to one-based
         cut_frames = {
-        cut["frame"] + 1 for cut in cuts
+            cut["frame"] + 1 for cut in cuts
         }
 
-        print("Detected shot boundaries:", len(cut_frames))
+        print(
+            "Detected shot boundaries:",
+            len(cut_frames)
+        )
+
         video_name = os.path.splitext(
             os.path.basename(video_path)
         )[0]
@@ -110,21 +145,32 @@ class ViNetInference:
         )
 
         os.makedirs(video_output, exist_ok=True)
+
         overlay_path = os.path.join(
-        video_output, "saliency_overlay.mp4"
+            video_output,
+            "saliency_overlay.mp4"
         )
 
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
 
         overlay_writer = cv2.VideoWriter(
-        overlay_path,
-        fourcc,
-        fps,
-        (width, height)
-       )
+            overlay_path,
+            fourcc,
+            fps,
+            (width, height)
+        )
 
         frame_number = 0
         saved_maps = []
+
+        # Store the most recent AI prediction
+        cached_saliency = None
+
+        inference_count = 0
+
+        print("Starting optimised AI processing...")
+        print("Total frames:", total_frames)
+        print("Inference interval:", self.inference_stride)
 
         try:
             with torch.inference_mode():
@@ -137,15 +183,26 @@ class ViNetInference:
                         break
 
                     frame_number += 1
-                    # Reset temporal memory when a new shot begins
+
+                    # Reset memory at shot boundaries
                     if frame_number in cut_frames:
-                         print(f"Shot boundary detected at frame {frame_number}")
 
-                         frames.clear()
-                         temporal_gate.reset()
+                        print(
+                            f"Shot boundary at frame "
+                            f"{frame_number}"
+                        )
 
+                        frames.clear()
+                        temporal_gate.reset()
+                        object_tracker.reset()
+                        priority_engine.reset()
+
+                        cached_saliency = None
+
+                    # Convert frame to RGB
                     rgb = cv2.cvtColor(
-                        frame, cv2.COLOR_BGR2RGB
+                        frame,
+                        cv2.COLOR_BGR2RGB
                     )
 
                     image = Image.fromarray(rgb)
@@ -154,56 +211,106 @@ class ViNetInference:
 
                     frames.append(tensor)
 
-                    # Repeat the first frame until
-                    # the 32-frame window is full.
+                    # Fill the 32-frame temporal window
                     while len(frames) < 32:
                         frames.appendleft(frames[0])
 
-                    clip = torch.stack(
-                        list(frames), dim=0
+                    # Run AI only when required
+                    run_inference = (
+                        cached_saliency is None
+                        or
+                        (frame_number - 1)
+                        % self.inference_stride == 0
                     )
 
-                    clip = clip.unsqueeze(0)
+                    if run_inference:
 
-                    # [B, T, C, H, W] -> [B, C, T, H, W]
-                    clip = clip.permute(0, 2, 1, 3, 4)
+                        clip = torch.stack(
+                            list(frames),
+                            dim=0
+                        )
 
-                    clip = clip.to(self.device)
+                        clip = clip.unsqueeze(0)
 
-                    prediction = self.model(clip)
-                    if frame_number == 1:
-                         print("\nRAW MODEL OUTPUT")
-                         print("Shape:", prediction.shape)
-                         print("Min:", prediction.min().item())
-                         print("Max:", prediction.max().item())
-                         print("Mean:", prediction.mean().item())
-                         print("Std:", prediction.std().item())
-                       
+                        # [B, T, C, H, W]
+                        # to [B, C, T, H, W]
+                        clip = clip.permute(
+                            0, 2, 1, 3, 4
+                        )
 
-                   # Convert model prediction to NumPy
-                    saliency = prediction.squeeze().cpu().numpy()
+                        clip = clip.to(self.device)
 
-                    saliency = cv2.resize(
-                     saliency, (width, height)
-                    )
+                        prediction = self.model(clip)
 
-                    saliency = np.nan_to_num(saliency)
+                        inference_count += 1
 
-                    saliency = np.clip(
-                    saliency, 0, 1
-                    )
+                        if frame_number == 1:
 
-                   # Apply shot-aware temporal gating
+                            print("\nRAW MODEL OUTPUT")
+                            print("Shape:", prediction.shape)
+                            print("Min:", prediction.min().item())
+                            print("Max:", prediction.max().item())
+                            print("Mean:", prediction.mean().item())
+                            print("Std:", prediction.std().item())
+
+                        # Convert prediction to NumPy
+                        saliency = (
+                            prediction.squeeze()
+                            .cpu()
+                            .numpy()
+                        )
+
+                        saliency = cv2.resize(
+                            saliency,
+                            (width, height)
+                        )
+
+                        saliency = np.nan_to_num(saliency)
+
+                        saliency = np.clip(
+                            saliency, 0, 1
+                        )
+
+                        # Save fresh AI prediction
+                        cached_saliency = saliency.copy()
+
+                    else:
+
+                        # Reuse previous AI prediction
+                        saliency = cached_saliency.copy()
+
+                    # Temporal attention gating
                     saliency = temporal_gate.process(saliency)
 
-                    # Normalize the saliency map for visualization
+                    # Cross-frame object tracking
+                    tracked_objects = object_tracker.process(
+                        saliency,
+                        frame
+                    )
+
+                    # Dynamic object prioritisation
+                    tracked_objects, primary_id = (
+                        priority_engine.process(
+                            tracked_objects,
+                            saliency
+                        )
+                    )
+
+                    if primary_id is not None and frame_number % 10 == 0:
+
+                        print(
+                            f"Frame {frame_number}: "
+                            f"Primary Object ID {primary_id}"
+                        )
+
+                    # Normalize heatmap for visualization
                     heatmap = cv2.normalize(
-                    saliency,
-                    None,
-                    0,
-                    255,
-                    cv2.NORM_MINMAX
-                   ).astype(np.uint8)
+                        saliency,
+                        None,
+                        0,
+                        255,
+                        cv2.NORM_MINMAX
+                    ).astype(np.uint8)
 
                     output_path = os.path.join(
                         video_output,
@@ -211,32 +318,53 @@ class ViNetInference:
                     )
 
                     cv2.imwrite(output_path, heatmap)
+
                     # Generate colored saliency overlay
                     colored_heatmap = cv2.applyColorMap(
-                    heatmap,
-                    cv2.COLORMAP_JET
-                     )
+                        heatmap,
+                        cv2.COLORMAP_JET
+                    )
 
                     overlay = cv2.addWeighted(
-                    frame, 0.6,
-                    colored_heatmap, 0.4,
-                    0
-                     )
+                        frame, 0.6,
+                        colored_heatmap, 0.4,
+                        0
+                    )
+
+                    # Draw bounding boxes and priority scores
+                    overlay = object_tracker.draw_tracks(
+                        overlay,
+                        tracked_objects
+                    )
 
                     overlay_writer.write(overlay)
 
                     saved_maps.append(output_path)
 
+                    # Progress reporting
                     if frame_number % 10 == 0:
+
+                        progress = (
+                            frame_number / total_frames * 100
+                            if total_frames > 0
+                            else 0
+                        )
+
                         print(
-                            f"Processed {frame_number} frames"
+                            f"Processed {frame_number}/"
+                            f"{total_frames} frames "
+                            f"({progress:.1f}%) | "
+                            f"AI calls: {inference_count}"
                         )
 
         finally:
+
             cap.release()
             overlay_writer.release()
 
         print("Saliency prediction completed!")
+        print("Total frames:", frame_number)
+        print("Total AI inference calls:", inference_count)
 
         return {
             "video_name": video_name,
