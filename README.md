@@ -4,9 +4,10 @@ SmartFrame AI is a project by Team Code Crunchers that focuses on intelligent vi
 
 ## Project Demo
 
-## Project Demo
-
 Here's a quick demonstration of our project and its working.
 
-<video src="https://raw.githubusercontent.com/mvshre-m27/SmartFrame-AI/main/Code_Crunchers_Demo_Video.mp4" controls width="100%">
-</video>
+[Watch our demo video](https://raw.githubusercontent.com/mvshre-m27/SmartFrame-AI/main/Code_Crunchers_Demo_Video.mp4)
+
+## Team
+
+Code Crunchers
