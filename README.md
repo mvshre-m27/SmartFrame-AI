@@ -1,0 +1,12 @@
+# SmartFrame AI
+
+SmartFrame AI is a project by Team Code Crunchers that focuses on intelligent video reframing. The project uses video saliency prediction and object tracking to identify the most important subject in a video and automatically adjust the frame accordingly.
+
+## Project Demo
+
+Here's a quick demonstration of our project and its working.
+
+[Watch our demo video](./Code_Crunchers_Demo_Video.mp4)
+
+## Team
+Code Crunchers
